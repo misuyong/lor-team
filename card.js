@@ -1,4 +1,4 @@
-// Собирает открытку А5 (1748 × 2480) прямо в браузере. Ответы никуда не отправляются
+// Собирает открытку прямо в браузере: горизонтальный лист, слева лицо, справа ответы (3496 × 2480). Ответы никуда не отправляются
 const LOR = window.LOR = {};
 (() => {
   const CW = 1748, CH = 2480, U = CW / 350, FA = 1.56, F = .9615, pics = {};
@@ -46,19 +46,20 @@ const LOR = window.LOR = {};
     return e;
   }
   const blob = (e, t, q) => new Promise((ok, no) => e.toBlob((b) => b ? ok(b) : no(Error('blob')), t, q));
-  async function pdf(sides) {
-    const jpg = await Promise.all(sides.map(async (e) => new Uint8Array(await (await blob(e, 'image/jpeg', .94)).arrayBuffer())));
+  function spread(a, b) { const e = document.createElement('canvas'); e.width = CW * 2; e.height = CH; const c = e.getContext('2d'); c.drawImage(a, 0, 0); c.drawImage(b, CW, 0); a.width = b.width = 0; return e; }
+  async function pdf(sheet) {
+    const jpg = [new Uint8Array(await (await blob(sheet, 'image/jpeg', .94)).arrayBuffer())];
     const enc = new TextEncoder(), parts = [], off = []; let len = 0;
     const add = (d) => { d = typeof d === 'string' ? enc.encode(d) : d; parts.push(d); len += d.length; };
     const obj = (n, ...d) => { off[n] = len; add(n + ' 0 obj\n'); d.forEach(add); add('\nendobj\n'); };
-    add('%PDF-1.4\n'); obj(1, '<</Type/Catalog/Pages 2 0 R>>'); obj(2, '<</Type/Pages/Kids[3 0 R 6 0 R]/Count 2>>');
+    add('%PDF-1.4\n'); obj(1, '<</Type/Catalog/Pages 2 0 R>>'); obj(2, '<</Type/Pages/Kids[3 0 R]/Count 1>>');
     jpg.forEach((j, i) => {
-      const n = 3 + i * 3, draw = 'q 419.53 0 0 595.28 0 0 cm /I Do Q';
-      obj(n, '<</Type/Page/Parent 2 0 R/MediaBox[0 0 419.53 595.28]/Resources<</XObject<</I ' + (n + 1) + ' 0 R>>>>/Contents ' + (n + 2) + ' 0 R>>');
-      obj(n + 1, '<</Type/XObject/Subtype/Image/Width ' + CW + '/Height ' + CH + '/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ' + j.length + '>>\nstream\n', j, '\nendstream');
+      const n = 3 + i * 3, draw = 'q 595.28 0 0 419.53 0 0 cm /I Do Q';
+      obj(n, '<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 419.53]/Resources<</XObject<</I ' + (n + 1) + ' 0 R>>>>/Contents ' + (n + 2) + ' 0 R>>');
+      obj(n + 1, '<</Type/XObject/Subtype/Image/Width ' + CW * 2 + '/Height ' + CH + '/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ' + j.length + '>>\nstream\n', j, '\nendstream');
       obj(n + 2, '<</Length ' + draw.length + '>>\nstream\n' + draw + '\nendstream');
     });
-    const at = len; add('xref\n0 9\n0000000000 65535 f \n' + off.slice(1).map((o) => String(o).padStart(10, '0') + ' 00000 n \n').join('') + 'trailer\n<</Size 9/Root 1 0 R>>\nstartxref\n' + at + '\n%%EOF');
+    const at = len; add('xref\n0 6\n0000000000 65535 f \n' + off.slice(1).map((o) => String(o).padStart(10, '0') + ' 00000 n \n').join('') + 'trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n' + at + '\n%%EOF');
     return new Blob(parts, { type: 'application/pdf' });
   }
   let key = '', job = null, timer = 0;
@@ -67,8 +68,8 @@ const LOR = window.LOR = {};
     const k = now(); if (k === key && job) return job; key = k; const v = LOR.v;
     job = (async () => {
       try { await Promise.all(["500 40px 'Golos Text'"].flatMap((f) => [document.fonts.load(f, 'Привет'), document.fonts.load(f, '2027 «»')])); } catch (e) {}
-      const sides = [await face(v), await back(v)];
-      return { face: await blob(sides[0], 'image/png'), back: await blob(sides[1], 'image/png'), pdf: await pdf(sides) };
+      const sheet = spread(await face(v), await back(v));
+      return { png: await blob(sheet, 'image/png'), pdf: await pdf(sheet) };
     })();
     job.catch(() => { key = ''; }); return job;
   }
@@ -83,10 +84,10 @@ const LOR = window.LOR = {};
   LOR.save = async (kind) => {
     if (busy) return; busy = true;
     try {
-      const r = await make(), S = LOR.app.state, who = (S.name || '').trim().replace(/[\\/:*?"<>|.]/g, ''), side = S.back ? 'back' : 'face';
-      const b = kind === 'pdf' ? r.pdf : r[side], file = 'Открытка' + (who ? ' ' + who : '') + (kind === 'pdf' ? '.pdf' : S.back ? ', оборот.png' : '.png');
+      const r = await make(), S = LOR.app.state, who = (S.name || '').trim().replace(/[\\/:*?"<>|.]/g, '');
+      const b = r[kind], file = 'Открытка' + (who ? ' ' + who : '') + '.' + kind;
       const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), touch = matchMedia('(pointer: coarse)').matches;
-      const pic = () => URL.createObjectURL(r[side]);
+      const pic = () => URL.createObjectURL(r.png);
       if (ios && navigator.canShare) {
         const f = new File([b], file, { type: b.type });
         if (navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; } }

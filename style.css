@@ -56,9 +56,13 @@ img{-webkit-user-drag:none}
 .desk [data-l="Start"]>div:last-child{left:64px!important;right:auto!important;width:260px;bottom:auto!important;top:680px!important}
 .desk [data-l="Unboxing"]>h1{top:50px!important;font-size:56px!important}
 .desk [data-l="Unboxing"]>div:last-child{left:calc(50% - 150px)!important;right:auto!important;width:300px;bottom:40px!important}
-.desk [data-l="Card screen"]{display:grid;grid-template-columns:auto 360px;grid-template-rows:1fr auto auto auto 1fr;column-gap:90px;justify-content:center;align-items:center}
+.desk [data-l="Card screen"]{display:grid;grid-template-columns:auto 360px;grid-template-rows:1fr auto auto auto 1fr;column-gap:70px;justify-content:center;align-items:center}
 .desk [data-l="Card screen"]>*{margin:0;width:360px}
-.desk [data-l="Card screen"]>[data-l="Card"]{grid-column:1;grid-row:1/6;width:340px}
+.desk [data-l="Card screen"]>[data-l="Card"]{grid-column:1;grid-row:1/6;width:680px!important}
+.desk [data-l="Card"]>div{right:auto!important;width:340px;opacity:1!important}
+.desk [data-l="Card"]>div+div{left:340px!important}
+.desk [data-l="Card screen"]>div:nth-of-type(2){grid-template-columns:1fr!important}
+.desk [data-l="Card screen"]>div:nth-of-type(2)>button+button{display:none!important}
 .desk [data-l="Card screen"]>label{grid-column:2;grid-row:2;margin-bottom:22px}
 .desk [data-l="Card screen"]>div:nth-of-type(2){grid-column:2;grid-row:3;margin-bottom:22px}
 .desk [data-l="Card screen"]>div:last-child{grid-column:2;grid-row:4;padding:0}
@@ -66,7 +70,7 @@ img{-webkit-user-drag:none}
 #saved{position:fixed;inset:0;z-index:50;overflow:auto;box-sizing:border-box;padding:20px;background:rgba(26,21,24,.86);color:#FFFFFF;font:500 17px/1.35 'Golos Text',sans-serif;text-align:center}
 #saved[hidden]{display:none}
 #saved p{max-width:360px;margin:0 auto 14px;text-wrap:balance}
-#saved img{display:block;width:min(78vw,300px);margin:0 auto 14px;border-radius:12px;-webkit-touch-callout:default}
+#saved img{display:block;width:min(100%,520px);margin:0 auto 14px;border-radius:12px;-webkit-touch-callout:default}
 #saved button{height:52px;width:min(100%,340px);border:0;border-radius:26px;background:#FFFFFF;color:#1A1518;font:500 17px 'Golos Text',sans-serif}
 #turn{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before{animation-duration:.01ms!important;transition-duration:.01ms!important}}

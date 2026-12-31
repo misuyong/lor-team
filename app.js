@@ -68,7 +68,7 @@
     const s = I.state.step, set = (k, x) => app.style.setProperty(k, x);
     const full = s === 0 || s >= 16, rw = desk && !full ? W * .56 : W;
     set('--rw', rw + 'px');
-    set('--ck', desk ? Math.max(.9, Math.min(1.7, (H - 90) / 482)) : Math.max(.74, Math.min(1.1, (H - 234) / 482)));
+    set('--ck', desk ? Math.max(.8, Math.min(1.7, (H - 90) / 482, (W - 360 - 70 - 110) / 680)) : Math.max(.74, Math.min(1.1, (H - 234) / 482)));
     const h1 = q('[data-l="Question"]') || q('[data-l="Unboxing"] h1') || q('[data-l="Start"] h1');
     let tb = 0; if (h1) tb = h1.offsetTop + h1.offsetHeight;
     set('--tb', tb + 'px');
